@@ -54,19 +54,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Relational audit footprint not found in ledger' }, { status: 404 });
     }
 
-    // 4. Commit Inbound Lead Ingestion to Supabase
-    const { data: leadRow, error: leadInsertError } = await supabase
+    // 4. Commit Inbound Lead Ingestion to Supabase (pure INSERT to bypass RLS SELECT restriction)
+    const { error: leadInsertError } = await supabase
       .from('leads')
       .insert({
         audit_id: auditId,
         email: email.trim(),
         company_name: companyName ? companyName.trim() : null,
         user_role: role ? role.trim() : null
-      })
-      .select('id')
-      .single();
+      });
 
-    if (leadInsertError || !leadRow) {
+    if (leadInsertError) {
       console.error('Supabase Lead Insert Error:', leadInsertError);
       return NextResponse.json({ error: 'Database write operation failed' }, { status: 500 });
     }
