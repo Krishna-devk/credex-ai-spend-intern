@@ -1,0 +1,37 @@
+# =========================================================================
+# Credex AI Spend Audit Platform - Automated Continuous Integration Suite
+# =========================================================================
+
+name: Continuous Integration
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  validate-workspace:
+    name: Lint, Typecheck, and Invariant Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Runtime Environment
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install Project Dependency Matrix
+        run: bun install --frozen-lockfile
+
+      - name: Execute ESLint Verification Linter
+        run: bun run lint
+
+      - name: Execute Strict TypeScript Type Verification
+        run: bun run typecheck
+
+      - name: Run Vitest Property-Based Invariant Verification Tests
+        run: bun run test
